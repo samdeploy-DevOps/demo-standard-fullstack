@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SamDeploy Demo 2 — Full-stack deployment</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#0b1220;color:#eef2ff}main{max-width:560px;padding:32px;text-align:center}h1{margin-bottom:8px}.badge{display:inline-block;background:#1d4ed8;padding:4px 12px;border-radius:999px;font-size:13px}</style>
+</head><body><main>
+<span class="badge">SamDeploy demo · Standard ₹4,999 proof</span>
+<h1>Frontend + Backend + Database — live.</h1>
+<p id="status">Checking API and database…</p>
+<p><small>Demo deployment by SamDeploy. Not client work.</small></p>
+</main>
+<script>
+fetch('/api/visits').then(r=>r.json()).then(d=>{
+  document.getElementById('status').textContent =
+    'API healthy · database connected · total visits: ' + d.visits;
+}).catch(()=>{ document.getElementById('status').textContent='API not reachable yet.'; });
+</script></body></html>
