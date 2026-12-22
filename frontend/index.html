@@ -1,17 +1,112 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SamDeploy Demo 2 — Full-stack deployment</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#0b1220;color:#eef2ff}main{max-width:560px;padding:32px;text-align:center}h1{margin-bottom:8px}.badge{display:inline-block;background:#1d4ed8;padding:4px 12px;border-radius:999px;font-size:13px}</style>
-</head><body><main>
-<span class="badge">SamDeploy demo · Standard ₹4,999 proof</span>
-<h1>Frontend + Backend + Database — live.</h1>
-<p id="status">Checking API and database…</p>
-<p><small>Demo deployment by SamDeploy. Not client work.</small></p>
+<title>LaunchBoard — SamDeploy Demo 2 · Working full-stack app</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#0b1220;color:#eef2ff}
+header{padding:28px 20px 8px;max-width:980px;margin:auto}
+.badge{display:inline-block;background:#1d4ed8;padding:4px 12px;border-radius:999px;font-size:13px}
+h1{margin:10px 0 4px;font-size:34px}.sub{color:#a5b4fc;margin:0 0 6px}
+main{max-width:980px;margin:auto;padding:16px 20px 40px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.stat{background:#111c33;border:1px solid #24365e;border-radius:14px;padding:14px;text-align:center}
+.stat b{font-size:26px;display:block}.stat span{color:#a5b4fc;font-size:13px}
+.card{background:#111c33;border:1px solid #24365e;border-radius:16px;padding:18px;margin:14px 0}
+label{font-size:13px;color:#a5b4fc;display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #334a7a;background:#0b1220;color:#eef2ff;font:inherit}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+button{padding:11px 18px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer}
+button:hover{background:#1d4ed8}.ghost{background:#1e2c4d}.danger{background:#7f1d1d}
+.toolbar{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.task{display:flex;gap:12px;align-items:flex-start;background:#0e1830;border:1px solid #24365e;border-radius:14px;padding:14px;margin:10px 0}
+.task h3{margin:0 0 3px;font-size:17px}.task p{margin:0;color:#b6c2e8;font-size:14px}
+.done h3{text-decoration:line-through;color:#94a3b8}
+.pill{font-size:11px;padding:2px 9px;border-radius:999px;background:#1e3a5f;color:#bfdbfe;white-space:nowrap}
+.high{background:#7f1d1d;color:#fecaca}.medium{background:#713f12;color:#fde68a}.low{background:#14532d;color:#bbf7d0}
+.actions{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.actions button{padding:7px 11px;font-size:13px}
+#msg{color:#86efac;min-height:20px}.err{color:#fca5a5!important}
+footer{color:#7c8db5;font-size:13px;text-align:center;padding:0 20px 30px}
+@media(max-width:700px){.row,.toolbar{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.task{flex-direction:column}.actions{margin-left:0}}
+</style></head><body>
+<header>
+<span class="badge">SamDeploy Demo 2 · Standard ₹4,999 · Working application</span>
+<h1>🚀 LaunchBoard</h1>
+<p class="sub">A real full-stack app: frontend + backend API + database, deployed live. Add a task — refresh the page — it stays saved.</p>
+<p id="health" class="sub">Checking server & database…</p>
+</header>
+<main>
+<section class="stats">
+<div class="stat"><b id="s-total">–</b><span>Total tasks</span></div>
+<div class="stat"><b id="s-todo">–</b><span>To do</span></div>
+<div class="stat"><b id="s-doing">–</b><span>In progress</span></div>
+<div class="stat"><b id="s-done">–</b><span>Done</span></div>
+</section>
+
+<section class="card">
+<h2 style="margin-top:0">Add a task</h2>
+<div class="row">
+<div><label>Task title *</label><input id="title" placeholder="e.g. Deploy client website" maxlength="120"></div>
+<div><label>Status</label><select id="status"><option value="todo">To do</option><option value="doing">In progress</option><option value="done">Done</option></select></div>
+<div><label>Priority</label><select id="priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select></div>
+<button id="add">Add task</button>
+</div>
+<div style="margin-top:10px"><label>Notes (optional)</label><textarea id="notes" rows="2" maxlength="500" placeholder="Any detail…"></textarea></div>
+<p id="msg"></p>
+</section>
+
+<section class="card">
+<div class="toolbar">
+<div><label>Search tasks</label><input id="search" placeholder="Type to search…"></div>
+<div><label>Filter by status</label><select id="filter"><option value="all">All</option><option value="todo">To do</option><option value="doing">In progress</option><option value="done">Done</option></select></div>
+</div>
+<div id="list"><p>Loading tasks from database…</p></div>
+</section>
 </main>
+<footer>Public demo by SamDeploy — please don't enter private information. Demo data can be changed by visitors.<br>
+Deployed by SamDeploy · Fixed-cost application deployment · <a href="https://github.com/samdeploy-DevOps" style="color:#93c5fd">GitHub</a></footer>
 <script>
-fetch('/api/visits').then(r=>r.json()).then(d=>{
-  document.getElementById('status').textContent =
-    'API healthy · database connected · total visits: ' + d.visits;
-}).catch(()=>{ document.getElementById('status').textContent='API not reachable yet.'; });
+let tasks=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(t,err=false){$('msg').textContent=t;$('msg').className=err?'err':''}
+async function api(path,opts){const r=await fetch(path,opts);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Request failed');return d}
+async function load(){
+ try{
+  const h=await api('/api/health');
+  $('health').textContent='● Server live · database '+h.database+' · API working';
+  const d=await api('/api/tasks');tasks=d.tasks;render();
+ }catch(e){$('health').textContent='Server waking up… refresh in a few seconds.';$('list').innerHTML='<p>Could not load yet. Free hosting can take ~30 seconds to wake.</p>'}
+}
+function render(){
+ const q=$('search').value.toLowerCase(),f=$('filter').value;
+ $('s-total').textContent=tasks.length;
+ $('s-todo').textContent=tasks.filter(t=>t.status==='todo').length;
+ $('s-doing').textContent=tasks.filter(t=>t.status==='doing').length;
+ $('s-done').textContent=tasks.filter(t=>t.status==='done').length;
+ const shown=tasks.filter(t=>(f==='all'||t.status===f)&&(t.title+' '+(t.notes||'')).toLowerCase().includes(q));
+ $('list').innerHTML=shown.length?shown.map(t=>`
+  <article class="task ${t.status==='done'?'done':''}">
+   <div><h3>${esc(t.title)}</h3>${t.notes?`<p>${esc(t.notes)}</p>`:''}
+   <p style="margin-top:7px"><span class="pill">${esc(t.status)}</span> <span class="pill ${esc(t.priority)}">${esc(t.priority)} priority</span></p></div>
+   <div class="actions">
+    ${t.status!=='doing'?`<button class="ghost" onclick="setStatus(${t.id},'doing')">Start</button>`:''}
+    ${t.status!=='done'?`<button onclick="setStatus(${t.id},'done')">Done ✓</button>`:`<button class="ghost" onclick="setStatus(${t.id},'todo')">Reopen</button>`}
+    <button class="danger" onclick="del(${t.id})">Delete</button>
+   </div>
+  </article>`).join(''):'<p>No tasks match. Add your first task above.</p>';
+}
+async function setStatus(id,status){try{await api('/api/tasks/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});await load()}catch(e){msg(e.message,true)}}
+async function del(id){if(!confirm('Delete this task?'))return;try{await api('/api/tasks/'+id,{method:'DELETE'});msg('Task deleted.');await load()}catch(e){msg(e.message,true)}}
+$('add').onclick=async()=>{
+ const title=$('title').value.trim();if(!title){msg('Please enter a task title.',true);return}
+ try{
+  await api('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,notes:$('notes').value,status:$('status').value,priority:$('priority').value})});
+  $('title').value='';$('notes').value='';msg('Task saved in database ✓ Refresh the page — it will still be here.');
+  await load();
+ }catch(e){msg(e.message,true)}
+};
+$('title').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()});
+$('search').oninput=render;$('filter').onchange=render;
+load();
 </script></body></html>
