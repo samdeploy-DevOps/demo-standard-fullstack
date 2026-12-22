@@ -1,7 +1,8 @@
 FROM node:20-alpine
 WORKDIR /app
-COPY package.json ./
-RUN npm install --omit=dev
-COPY server.js ./
+COPY backend/package.json ./backend/
+RUN cd backend && npm install --omit=dev
+COPY backend/server.js ./backend/
+COPY frontend ./frontend
 EXPOSE 3000
-CMD ["node", "server.js"]
+CMD ["node", "backend/server.js"]

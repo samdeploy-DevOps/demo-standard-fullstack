@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const { Pool } = require('pg');
 
 const app = express();
@@ -8,6 +9,8 @@ const port = process.env.PORT || 3000;
 async function init() {
   await pool.query('CREATE TABLE IF NOT EXISTS visits (id SERIAL PRIMARY KEY, at TIMESTAMPTZ DEFAULT now())');
 }
+
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 app.get('/api/health', async (req, res) => {
   try {
