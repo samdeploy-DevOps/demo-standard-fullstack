@@ -1,5 +1,7 @@
 # Demo 2 — Standard full-stack deployment (SamDeploy demo)
 
+▶ Live demo: https://samdeploy-demo-standard.onrender.com (free hosting — may take ~30s to wake)
+
 > **Demo project, not client work.** Built by SamDeploy to show proof for the
 > **Standard package — ₹4,999**: frontend + backend + database, Docker/Nginx,
 > domain + SSL, 3 days' post-launch support.
@@ -24,6 +26,7 @@ docker compose up -d --build
 docker compose ps      # all services should be healthy/running
 curl http://localhost/api/health
 ```
+
 Then point the domain's DNS A record to the server and enable HTTPS with
 Let's Encrypt (see `DEPLOY-CHECKLIST.md`).
 
