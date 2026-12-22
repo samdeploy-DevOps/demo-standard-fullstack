@@ -1,0 +1,11 @@
+# Demo 2 deploy checklist — Standard (₹4,999 proof)
+- [ ] Upload this folder to the SamDeploy GitHub organization as public repo `demo-standard-fullstack`
+- [ ] On the server: install Docker + Docker Compose
+- [ ] Copy `.env.example` to `.env`, set a strong `POSTGRES_PASSWORD` (server only, never in Git)
+- [ ] `docker compose up -d --build` and confirm `docker compose ps` is healthy
+- [ ] Open the site, confirm the page loads and the visit counter increases (database proof)
+- [ ] Point subdomain DNS (e.g. `demo2.yourdomain`) to the server
+- [ ] Enable HTTPS with Let's Encrypt; screenshot the padlock + live URL
+- [ ] Add live URL + screenshot to the repo README and pin the repo on the org profile
+- [ ] Post the LinkedIn update: label it clearly as a demo deployment
+- [ ] Fill `HANDOVER.md` with the real (demo) details as your sample handover
